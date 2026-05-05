@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Tool Hub — The Intelligence Directory</title>
+  <meta name="description" content="Discover the best AI tools for writing, image generation, coding, and productivity." />
+
+  <!-- Google Fonts: Orbitron (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- =============================================
+       BACKGROUND ATMOSPHERE LAYER
+       Fixed decorative layer — always behind content.
+       pointer-events:none keeps it non-interactive.
+  ============================================= -->
+  <div class="bg-atmosphere" aria-hidden="true">
+    <div class="bg-orb bg-orb--1"></div>
+    <div class="bg-orb bg-orb--2"></div>
+    <div class="bg-orb bg-orb--3"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <!-- =============================================
+       KEYBOARD SHORTCUT TOAST
+       A subtle tooltip that appears briefly on load
+       to hint users about the "/" shortcut.
+  ============================================= -->
+  <div class="kbd-toast" id="kbd-toast" aria-live="polite" aria-atomic="true">
+    Press <kbd>/</kbd> to search
+  </div>
+
+  <!-- =============================================
+       NAVIGATION BAR
+       Sticky, glass-morphism header.
+       - Logo on left
+       - Search bar in center (debounced in JS)
+       - Tool count badge on right
+  ============================================= -->
+  <header class="navbar" id="navbar">
+    <div class="navbar__inner">
+
+      <!-- Logo -->
+      <a href="#" class="navbar__logo" aria-label="AI Tool Hub home">
+        <span class="navbar__logo-icon" aria-hidden="true">⬡</span>
+        <span class="navbar__logo-text">AI <strong>Tool Hub</strong></span>
+      </a>
+
+      <!-- Search Bar
+           NOTE: The `input` event is debounced in script.js (300ms delay).
+           This means the filter logic only fires after the user STOPS
+           typing — not on every single keystroke. -->
+      <div class="search-wrapper">
+        <span class="search-wrapper__icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </span>
+        <input
+          type="search"
+          id="search-input"
+          class="search-wrapper__input"
+          placeholder='Search tools… (press "/" to focus)'
+          aria-label="Search AI tools"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <!-- Shown by JS only when input has content -->
+        <button class="search-wrapper__clear" id="search-clear"
+                aria-label="Clear search" hidden>✕</button>
+
+        <!-- Debounce indicator: a thin animated bar shown while
+             the 300ms debounce timer is counting down -->
+        <div class="search-wrapper__debounce-bar" id="debounce-bar"
+             aria-hidden="true"></div>
+      </div>
+
+      <!-- Live tool count — updated by renderTools() -->
+      <div class="navbar__count" id="tool-count" aria-live="polite">
+        <span id="count-number">0</span>&nbsp;tools
+      </div>
+
+    </div>
+  </header>
+
+  <!-- =============================================
+       HERO SECTION
+  ============================================= -->
+  <section class="hero">
+    <p class="hero__eyebrow">Curated Intelligence</p>
+    <h1 class="hero__title">
+      Find the right AI tool<br/>
+      <span class="hero__title--accent">for every mission.</span>
+    </h1>
+    <p class="hero__subtitle">
+      A living directory of the most powerful AI tools —
+      searchable, filterable, and saveable. Always up to date.
+    </p>
+
+    <!-- Stats bar -->
+    <div class="hero__stats" aria-label="Directory statistics">
+      <div class="hero__stat">
+        <span class="hero__stat-value" id="stat-total">16</span>
+        <span class="hero__stat-label">Tools</span>
+      </div>
+      <div class="hero__stat-divider" aria-hidden="true"></div>
+      <div class="hero__stat">
+        <span class="hero__stat-value">4</span>
+        <span class="hero__stat-label">Categories</span>
+      </div>
+      <div class="hero__stat-divider" aria-hidden="true"></div>
+      <div class="hero__stat">
+        <span class="hero__stat-value" id="stat-free">—</span>
+        <span class="hero__stat-label">Free Tools</span>
+      </div>
+      <div class="hero__stat-divider" aria-hidden="true"></div>
+      <div class="hero__stat">
+        <span class="hero__stat-value" id="stat-favorites">0</span>
+        <span class="hero__stat-label">Saved</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       MAIN CONTENT
+  ============================================= -->
+  <main class="main-content">
+
+    <!-- -------------------------------------------
+         FILTER BAR
+         Two rows:
+         Row 1 — Category filters
+         Row 2 — Pricing + Favorites filters
+
+         All buttons use data-* attributes read by JS.
+         Event delegation in script.js handles all clicks
+         from a single listener on #filter-bar.
+    ------------------------------------------- -->
+    <nav class="filter-bar" id="filter-bar" aria-label="Filter tools">
+
+      <!-- Row 1: Category buttons -->
+      <div class="filter-row filter-row--categories">
+        <button class="filter-btn filter-btn--active"
+                data-filter-type="category" data-category="all"
+                aria-pressed="true">
+          <span class="filter-btn__icon" aria-hidden="true">◈</span> All Tools
+        </button>
+        <button class="filter-btn"
+                data-filter-type="category" data-category="Text & Writing"
+                aria-pressed="false">
+          <span class="filter-btn__icon" aria-hidden="true">✦</span> Text & Writing
+        </button>
+        <button class="filter-btn"
+                data-filter-type="category" data-category="Image Gen"
+                aria-pressed="false">
+          <span class="filter-btn__icon" aria-hidden="true">◉</span> Image Gen
+        </button>
+        <button class="filter-btn"
+                data-filter-type="category" data-category="Coding"
+                aria-pressed="false">
+          <span class="filter-btn__icon" aria-hidden="true">⟨/⟩</span> Coding
+        </button>
+        <button class="filter-btn"
+                data-filter-type="category" data-category="Productivity"
+                aria-pressed="false">
+          <span class="filter-btn__icon" aria-hidden="true">⬡</span> Productivity
+        </button>
+      </div>
+
+      <!-- Row 2: Pricing + Favorites buttons -->
+      <div class="filter-row filter-row--secondary">
+
+        <!-- Pricing filters -->
+        <button class="filter-btn filter-btn--pricing filter-btn--free"
+                data-filter-type="pricing" data-pricing="Free"
+                aria-pressed="false">
+          <span class="filter-btn__dot filter-btn__dot--free" aria-hidden="true"></span>
+          Free
+        </button>
+        <button class="filter-btn filter-btn--pricing filter-btn--freemium"
+                data-filter-type="pricing" data-pricing="Freemium"
+                aria-pressed="false">
+          <span class="filter-btn__dot filter-btn__dot--freemium" aria-hidden="true"></span>
+          Freemium
+        </button>
+        <button class="filter-btn filter-btn--pricing filter-btn--paid"
+                data-filter-type="pricing" data-pricing="Paid"
+                aria-pressed="false">
+          <span class="filter-btn__dot filter-btn__dot--paid" aria-hidden="true"></span>
+          Paid
+        </button>
+
+        <!-- Divider -->
+        <div class="filter-row__divider" aria-hidden="true"></div>
+
+        <!-- ★ FAVORITES FILTER
+             When active, shows only tools whose IDs are stored
+             in localStorage under the key "aith_favorites". -->
+        <button class="filter-btn filter-btn--favorites"
+                id="btn-favorites"
+                data-filter-type="favorites"
+                aria-pressed="false">
+          <span class="filter-btn__heart" aria-hidden="true">♥</span>
+          Favorites
+          <!-- Badge showing count — updated by JS -->
+          <span class="filter-btn__favorites-count" id="fav-count-badge">0</span>
+        </button>
+
+      </div>
+    </nav>
+
+    <!-- -------------------------------------------
+         TOOLS GRID
+         Empty on load — all cards injected by renderTools()
+         in script.js.
+    ------------------------------------------- -->
+    <div class="tools-grid" id="tools-grid"
+         role="list" aria-label="AI tools directory"></div>
+
+    <!-- -------------------------------------------
+         EMPTY STATE
+         Hidden by default. JS shows this when filters
+         or search returns zero results.
+    ------------------------------------------- -->
+    <div class="empty-state" id="empty-state" hidden aria-live="polite">
+      <div class="empty-state__visual" aria-hidden="true">
+        <span class="empty-state__icon">◌</span>
+        <div class="empty-state__rings">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <h2 class="empty-state__title">Oops! No tools found.</h2>
+      <p class="empty-state__subtitle" id="empty-state-msg">
+        Try different keywords or reset your filters.
+      </p>
+      <button class="empty-state__reset" id="empty-reset-btn">
+        ↺ &nbsp;Reset all filters
+      </button>
+    </div>
+
+  </main>
+
+  <!-- =============================================
+       FOOTER
+  ============================================= -->
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span class="site-footer__logo">⬡ AI Tool Hub</span>
+      <p class="site-footer__note">
+        Debounced search · LocalStorage favorites · Firebase-ready
+      </p>
+    </div>
+  </footer>
+
+  <!-- Script at bottom ensures DOM is fully parsed before JS runs -->
+  <script src="script.js"></script>
+</body>
+</html>

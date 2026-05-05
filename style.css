@@ -1,0 +1,1145 @@
+/* ====================================================
+   AI TOOL HUB v2 — style.css
+   Theme: Deep Space Command Center (upgraded)
+   New in v2:
+     · Pricing badge styles (Free / Freemium / Paid)
+     · Favorite heart button on cards
+     · Debounce indicator bar in search
+     · Enhanced empty state with rings animation
+     · Favorites filter button styles
+     · Keyboard shortcut toast
+     · Secondary filter row
+   ====================================================
+
+   TABLE OF CONTENTS
+   ─────────────────
+   01. CSS Custom Properties (Design Tokens)
+   02. CSS Reset & Base
+   03. Background Atmosphere
+   04. Keyboard Shortcut Toast
+   05. Navigation Bar & Search
+   06. Hero Section
+   07. Filter Bar (both rows)
+   08. Tools Grid
+   09. Tool Card — Structure
+   10. Tool Card — Pricing Badges  ← NEW
+   11. Tool Card — Favorite Button ← NEW
+   12. Empty State (enhanced)
+   13. Footer
+   14. Animations & Keyframes
+   15. Responsive Breakpoints
+   ==================================================== */
+
+
+/* --------------------------------------------------
+   01. CSS CUSTOM PROPERTIES (Design Tokens)
+   Single source of truth for colours, spacing, etc.
+   Change a variable here → updates the entire UI.
+-------------------------------------------------- */
+:root {
+  /* Core background palette */
+  --clr-bg-deep:        #060810;
+  --clr-bg-surface:     #0d1117;
+  --clr-bg-elevated:    #161b27;
+  --clr-bg-hover:       #1c2333;
+
+  /* Borders */
+  --clr-border:         #1e2740;
+  --clr-border-bright:  #2e3f6e;
+
+  /* Primary accent — electric cyan */
+  --clr-cyan:           #00e5ff;
+  --clr-cyan-dim:       rgba(0, 229, 255, 0.10);
+  --clr-cyan-glow:      rgba(0, 229, 255, 0.22);
+  --clr-cyan-glow-lg:   rgba(0, 229, 255, 0.35);
+
+  /* Secondary accent — violet */
+  --clr-violet:         #a855f7;
+  --clr-violet-dim:     rgba(168, 85, 247, 0.12);
+  --clr-violet-glow:    rgba(168, 85, 247, 0.3);
+
+  /* ── Pricing colours ──────────────────────────
+     Used for both card badges and filter dot pips. */
+  --clr-free:           #22c55e;   /* Green  — Free */
+  --clr-free-dim:       rgba(34, 197, 94, 0.14);
+  --clr-free-border:    rgba(34, 197, 94, 0.4);
+
+  --clr-freemium:       #f59e0b;   /* Amber  — Freemium */
+  --clr-freemium-dim:   rgba(245, 158, 11, 0.14);
+  --clr-freemium-border:rgba(245, 158, 11, 0.4);
+
+  --clr-paid:           #f43f5e;   /* Rose   — Paid */
+  --clr-paid-dim:       rgba(244, 63, 94, 0.14);
+  --clr-paid-border:    rgba(244, 63, 94, 0.4);
+
+  /* ── Favorites heart colours ────────────────── */
+  --clr-heart-empty:    #4a5568;
+  --clr-heart-filled:   #f43f5e;
+  --clr-heart-glow:     rgba(244, 63, 94, 0.45);
+
+  /* Category colours */
+  --clr-cat-writing:    #38bdf8;
+  --clr-cat-image:      #f472b6;
+  --clr-cat-coding:     #4ade80;
+  --clr-cat-prod:       #fb923c;
+
+  /* Text */
+  --clr-text-primary:   #e8eaf6;
+  --clr-text-secondary: #8892b0;
+  --clr-text-muted:     #4a5568;
+
+  /* Typography */
+  --font-display: 'Orbitron', monospace;
+  --font-body:    'DM Sans', sans-serif;
+
+  /* Spacing */
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  40px;
+  --space-2xl: 64px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+
+  /* Transitions */
+  --trans-fast: 0.15s ease;
+  --trans-base: 0.25s ease;
+  --trans-slow: 0.4s ease;
+
+  /* Shadows */
+  --shadow-card:       0 4px 24px rgba(0,0,0,0.5);
+  --shadow-card-hover: 0 14px 48px rgba(0,229,255,0.15), 0 4px 16px rgba(0,0,0,0.6);
+  --shadow-fav-hover:  0 0 18px var(--clr-heart-glow);
+  --shadow-nav:        0 1px 0 var(--clr-border), 0 4px 32px rgba(0,0,0,0.6);
+}
+
+
+/* --------------------------------------------------
+   02. CSS RESET & BASE
+-------------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--clr-bg-deep);
+  color: var(--clr-text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  /* Subtle scanline texture — purely decorative */
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255,255,255,0.011) 2px,
+    rgba(255,255,255,0.011) 4px
+  );
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: var(--font-body); cursor: pointer; border: none; background: none; }
+img { display: block; max-width: 100%; }
+kbd {
+  font-family: var(--font-display);
+  font-size: 0.7em;
+  padding: 1px 5px;
+  border: 1px solid var(--clr-border-bright);
+  border-radius: 4px;
+  background: var(--clr-bg-elevated);
+  color: var(--clr-cyan);
+}
+
+::selection {
+  background: var(--clr-cyan-dim);
+  color: var(--clr-cyan);
+}
+
+
+/* --------------------------------------------------
+   03. BACKGROUND ATMOSPHERE
+   Fixed, pointer-events:none layer behind all content.
+-------------------------------------------------- */
+.bg-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(30,39,64,0.75) 1px, transparent 1px);
+  background-size: 32px 32px;
+  opacity: 0.55;
+}
+
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.3;
+  animation: orbFloat 14s ease-in-out infinite alternate;
+}
+.bg-orb--1 {
+  width: 520px; height: 520px;
+  background: radial-gradient(circle, var(--clr-cyan) 0%, transparent 70%);
+  top: -160px; right: -80px;
+  animation-delay: 0s;
+}
+.bg-orb--2 {
+  width: 640px; height: 640px;
+  background: radial-gradient(circle, var(--clr-violet) 0%, transparent 70%);
+  bottom: -220px; left: -160px;
+  animation-delay: -7s;
+}
+.bg-orb--3 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, #f43f5e 0%, transparent 70%);
+  top: 50%; left: 50%;
+  opacity: 0.12;
+  animation-delay: -3s;
+}
+
+/* All primary content sits above z-index:0 */
+.navbar, .hero, .main-content, .site-footer, .kbd-toast {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* --------------------------------------------------
+   04. KEYBOARD SHORTCUT TOAST
+   Appears briefly on page load to hint about "/" key.
+   Fades out automatically via the `kbdToastFade` animation.
+-------------------------------------------------- */
+.kbd-toast {
+  position: fixed;
+  bottom: var(--space-lg);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  padding: 10px 20px;
+  background: rgba(13, 17, 23, 0.92);
+  border: 1px solid var(--clr-border-bright);
+  border-radius: 99px;
+  font-size: 0.8rem;
+  color: var(--clr-text-secondary);
+  white-space: nowrap;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.5), 0 0 0 1px var(--clr-cyan-dim);
+  /* Auto-fade: appears for ~2.5s, then fades out over 0.6s */
+  animation: kbdToastFade 3.8s ease forwards;
+  pointer-events: none;
+}
+
+
+/* --------------------------------------------------
+   05. NAVIGATION BAR & SEARCH
+-------------------------------------------------- */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(6, 8, 16, 0.78);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  border-bottom: 1px solid var(--clr-border);
+  box-shadow: var(--shadow-nav);
+}
+
+.navbar__inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 var(--space-xl);
+  height: 68px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+/* Logo */
+.navbar__logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+.navbar__logo-icon {
+  font-size: 22px;
+  color: var(--clr-cyan);
+  filter: drop-shadow(0 0 8px var(--clr-cyan));
+  animation: spinHex 10s linear infinite;
+  display: inline-block;
+}
+
+.navbar__logo-text {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.navbar__logo-text strong { color: var(--clr-cyan); }
+
+/* Search wrapper */
+.search-wrapper {
+  flex: 1;
+  max-width: 500px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-wrapper__icon {
+  position: absolute;
+  left: var(--space-md);
+  color: var(--clr-text-muted);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  transition: color var(--trans-base);
+}
+.search-wrapper:focus-within .search-wrapper__icon { color: var(--clr-cyan); }
+
+.search-wrapper__input {
+  width: 100%;
+  height: 42px;
+  padding: 0 42px 0 44px;
+  background: rgba(13,17,23,0.85);
+  border: 1px solid var(--clr-border);
+  border-radius: 99px;
+  color: var(--clr-text-primary);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition:
+    border-color var(--trans-base),
+    box-shadow var(--trans-base),
+    background var(--trans-base);
+}
+.search-wrapper__input::placeholder { color: var(--clr-text-muted); }
+.search-wrapper__input:focus {
+  border-color: var(--clr-cyan);
+  background: rgba(0,229,255,0.04);
+  box-shadow: 0 0 0 3px var(--clr-cyan-dim), 0 0 20px var(--clr-cyan-glow);
+}
+
+.search-wrapper__clear {
+  position: absolute;
+  right: var(--space-sm);
+  width: 28px; height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  color: var(--clr-text-muted);
+  transition: color var(--trans-fast), background var(--trans-fast);
+}
+.search-wrapper__clear:hover {
+  color: var(--clr-text-primary);
+  background: var(--clr-border);
+}
+
+/*
+  DEBOUNCE INDICATOR BAR
+  A thin animated line at the bottom of the search input.
+  JS adds the class `.is-active` while the 300ms debounce
+  timer is counting down, then removes it.
+  This gives the user visual feedback that typing has been
+  detected and a search is about to fire.
+*/
+.search-wrapper__debounce-bar {
+  position: absolute;
+  bottom: -1px;       /* Sits flush with the input's bottom border */
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--clr-violet), var(--clr-cyan));
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: opacity var(--trans-fast), transform var(--trans-fast);
+  pointer-events: none;
+}
+/* JS toggles this class on the bar while debounce is pending */
+.search-wrapper__debounce-bar.is-active {
+  opacity: 1;
+  transform: scaleX(1);
+  animation: debounceSlide 0.3s linear forwards;
+}
+
+/* Tool count badge */
+.navbar__count {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--clr-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#count-number { color: var(--clr-cyan); font-weight: 700; }
+
+
+/* --------------------------------------------------
+   06. HERO SECTION
+-------------------------------------------------- */
+.hero {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--space-2xl) var(--space-xl) var(--space-xl);
+  text-align: center;
+}
+
+.hero__eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--clr-cyan);
+  margin-bottom: var(--space-md);
+  opacity: 0.8;
+}
+
+.hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.8vw, 3rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--clr-text-primary);
+  margin-bottom: var(--space-md);
+}
+
+.hero__title--accent {
+  background: linear-gradient(90deg, var(--clr-cyan), var(--clr-violet));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero__subtitle {
+  font-size: 0.96rem;
+  color: var(--clr-text-secondary);
+  max-width: 520px;
+  margin: 0 auto var(--space-xl);
+  line-height: 1.75;
+  font-weight: 300;
+}
+
+/* Hero Stats bar */
+.hero__stats {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-md) var(--space-xl);
+  background: rgba(13,17,23,0.7);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-xl);
+  backdrop-filter: blur(10px);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.hero__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.hero__stat-value {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--clr-cyan);
+  line-height: 1;
+}
+.hero__stat-label {
+  font-size: 0.68rem;
+  color: var(--clr-text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hero__stat-divider {
+  width: 1px;
+  height: 32px;
+  background: var(--clr-border);
+  flex-shrink: 0;
+}
+
+
+/* --------------------------------------------------
+   07. FILTER BAR
+-------------------------------------------------- */
+.filter-bar {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 var(--space-xl) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.filter-row {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 2px; /* prevents clipping of box-shadow on active btn */
+}
+.filter-row::-webkit-scrollbar { display: none; }
+
+/* Vertical divider between pricing and favorites buttons */
+.filter-row__divider {
+  width: 1px;
+  height: 22px;
+  background: var(--clr-border);
+  flex-shrink: 0;
+  margin: 0 var(--space-xs);
+}
+
+/* Base filter button */
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border: 1px solid var(--clr-border);
+  border-radius: 99px;
+  background: rgba(13,17,23,0.6);
+  color: var(--clr-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition:
+    border-color var(--trans-base),
+    color var(--trans-base),
+    background var(--trans-base),
+    box-shadow var(--trans-base),
+    transform var(--trans-fast);
+}
+
+.filter-btn:hover {
+  border-color: var(--clr-border-bright);
+  color: var(--clr-text-primary);
+  background: var(--clr-bg-elevated);
+  transform: translateY(-1px);
+}
+
+/* Active state (category) */
+.filter-btn--active {
+  border-color: var(--clr-cyan);
+  color: var(--clr-cyan);
+  background: var(--clr-cyan-dim);
+  box-shadow: 0 0 12px var(--clr-cyan-glow), inset 0 0 8px var(--clr-cyan-dim);
+}
+
+.filter-btn__icon { opacity: 0.7; }
+.filter-btn--active .filter-btn__icon { opacity: 1; }
+
+/* Coloured dot inside pricing buttons */
+.filter-btn__dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.filter-btn__dot--free     { background: var(--clr-free); }
+.filter-btn__dot--freemium { background: var(--clr-freemium); }
+.filter-btn__dot--paid     { background: var(--clr-paid); }
+
+/* Pricing filter active states — each gets its own colour */
+.filter-btn--free.filter-btn--active {
+  border-color: var(--clr-free);
+  color: var(--clr-free);
+  background: var(--clr-free-dim);
+  box-shadow: 0 0 12px rgba(34,197,94,0.2), inset 0 0 8px var(--clr-free-dim);
+}
+.filter-btn--freemium.filter-btn--active {
+  border-color: var(--clr-freemium);
+  color: var(--clr-freemium);
+  background: var(--clr-freemium-dim);
+  box-shadow: 0 0 12px rgba(245,158,11,0.2), inset 0 0 8px var(--clr-freemium-dim);
+}
+.filter-btn--paid.filter-btn--active {
+  border-color: var(--clr-paid);
+  color: var(--clr-paid);
+  background: var(--clr-paid-dim);
+  box-shadow: 0 0 12px rgba(244,63,94,0.2), inset 0 0 8px var(--clr-paid-dim);
+}
+
+/* Favorites filter button */
+.filter-btn__heart {
+  font-size: 0.85em;
+  color: var(--clr-heart-empty);
+  transition: color var(--trans-base), transform var(--trans-fast);
+}
+.filter-btn--favorites.filter-btn--active .filter-btn__heart {
+  color: var(--clr-heart-filled);
+  filter: drop-shadow(0 0 4px var(--clr-heart-glow));
+  animation: heartPop 0.35s ease;
+}
+.filter-btn--favorites.filter-btn--active {
+  border-color: var(--clr-heart-filled);
+  color: var(--clr-heart-filled);
+  background: rgba(244,63,94,0.1);
+  box-shadow: 0 0 12px rgba(244,63,94,0.2);
+}
+
+/* Favorites count badge (pill inside button) */
+.filter-btn__favorites-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--clr-bg-elevated);
+  border: 1px solid var(--clr-border);
+  font-size: 0.68rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--clr-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--trans-base), color var(--trans-base), border-color var(--trans-base);
+}
+.filter-btn--favorites.filter-btn--active .filter-btn__favorites-count {
+  background: rgba(244,63,94,0.2);
+  border-color: rgba(244,63,94,0.4);
+  color: var(--clr-heart-filled);
+}
+
+
+/* --------------------------------------------------
+   08. TOOLS GRID
+-------------------------------------------------- */
+.tools-grid {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 var(--space-xl) var(--space-2xl);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(288px, 1fr));
+  gap: var(--space-lg);
+}
+
+
+/* --------------------------------------------------
+   09. TOOL CARD — Structure
+-------------------------------------------------- */
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--clr-bg-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  position: relative;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--trans-base),
+    box-shadow var(--trans-base),
+    border-color var(--trans-base);
+  animation: cardReveal 0.5s ease both;
+}
+
+.tool-card:hover {
+  transform: translateY(-7px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: rgba(0,229,255,0.35);
+}
+
+/* Glowing top edge line on hover */
+.tool-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 12%; right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--clr-cyan), transparent);
+  opacity: 0;
+  transition: opacity var(--trans-base);
+  z-index: 2;
+}
+.tool-card:hover::before { opacity: 1; }
+
+/* Card image area */
+.tool-card__image-wrap {
+  position: relative;
+  height: 152px;
+  overflow: hidden;
+  background: var(--clr-bg-elevated);
+  flex-shrink: 0;
+}
+
+.tool-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--trans-slow), opacity var(--trans-base);
+  opacity: 0.82;
+}
+.tool-card:hover .tool-card__image {
+  transform: scale(1.06);
+  opacity: 1;
+}
+
+/* Category badge (bottom-left of image) */
+.tool-card__badge {
+  position: absolute;
+  bottom: var(--space-sm);
+  left: var(--space-sm);
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 0.63rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  z-index: 1;
+}
+
+/* Category badge colour variants */
+.tool-card__badge[data-category="Text & Writing"] {
+  color: var(--clr-cat-writing);
+  background: rgba(56,189,248,0.15);
+  border-color: rgba(56,189,248,0.4);
+}
+.tool-card__badge[data-category="Image Gen"] {
+  color: var(--clr-cat-image);
+  background: rgba(244,114,182,0.15);
+  border-color: rgba(244,114,182,0.4);
+}
+.tool-card__badge[data-category="Coding"] {
+  color: var(--clr-cat-coding);
+  background: rgba(74,222,128,0.15);
+  border-color: rgba(74,222,128,0.4);
+}
+.tool-card__badge[data-category="Productivity"] {
+  color: var(--clr-cat-prod);
+  background: rgba(251,146,60,0.15);
+  border-color: rgba(251,146,60,0.4);
+}
+
+/* Card body */
+.tool-card__body {
+  padding: var(--space-md) var(--space-md) 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.tool-card__name {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--clr-text-primary);
+  letter-spacing: 0.02em;
+}
+
+.tool-card__desc {
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--clr-text-secondary);
+  font-weight: 300;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+  margin-top: 2px;
+}
+
+/* Card footer */
+.tool-card__footer {
+  padding: var(--space-sm) var(--space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  border-top: 1px solid var(--clr-border);
+  margin-top: var(--space-md);
+}
+
+/* CTA visit button */
+.tool-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 15px;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--clr-bg-deep);
+  background: var(--clr-cyan);
+  transition: background var(--trans-fast), box-shadow var(--trans-fast), transform var(--trans-fast);
+  flex-shrink: 0;
+}
+.tool-card__cta:hover {
+  background: #2aeeff;
+  box-shadow: 0 0 18px var(--clr-cyan-glow-lg);
+  transform: scale(1.04);
+}
+.tool-card__cta-arrow {
+  transition: transform var(--trans-fast);
+}
+.tool-card__cta:hover .tool-card__cta-arrow {
+  transform: translateX(2px);
+}
+
+/* Spacer pushes fav button to the right */
+.tool-card__footer-spacer { flex: 1; }
+
+
+/* --------------------------------------------------
+   10. TOOL CARD — PRICING BADGE  ← NEW in v2
+   Sits bottom-right of the image area.
+   Three variants: Free (green), Freemium (amber), Paid (rose).
+-------------------------------------------------- */
+.tool-card__pricing {
+  position: absolute;
+  bottom: var(--space-sm);
+  right: var(--space-sm);
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Green — Free */
+.tool-card__pricing[data-pricing="Free"] {
+  color: var(--clr-free);
+  background: var(--clr-free-dim);
+  border-color: var(--clr-free-border);
+}
+/* Amber — Freemium */
+.tool-card__pricing[data-pricing="Freemium"] {
+  color: var(--clr-freemium);
+  background: var(--clr-freemium-dim);
+  border-color: var(--clr-freemium-border);
+}
+/* Rose — Paid */
+.tool-card__pricing[data-pricing="Paid"] {
+  color: var(--clr-paid);
+  background: var(--clr-paid-dim);
+  border-color: var(--clr-paid-border);
+}
+
+/* Pulsing dot indicator inside the pricing badge */
+.tool-card__pricing-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pricingDotPulse 2.5s ease-in-out infinite;
+}
+
+
+/* --------------------------------------------------
+   11. TOOL CARD — FAVORITE BUTTON  ← NEW in v2
+   A heart icon button in the card footer.
+   JS handles toggling the `is-favorited` class and
+   persisting the state to localStorage.
+-------------------------------------------------- */
+.tool-card__fav-btn {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  border: 1px solid var(--clr-border);
+  background: transparent;
+  color: var(--clr-heart-empty);
+  transition:
+    color var(--trans-base),
+    border-color var(--trans-base),
+    background var(--trans-base),
+    box-shadow var(--trans-base),
+    transform var(--trans-fast);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.tool-card__fav-btn:hover {
+  color: var(--clr-heart-filled);
+  border-color: rgba(244,63,94,0.4);
+  background: rgba(244,63,94,0.08);
+  transform: scale(1.12);
+}
+
+/*
+  `.is-favorited` is toggled by JS when a user clicks the heart.
+  The state is also read from localStorage on page load so it
+  persists across browser sessions.
+*/
+.tool-card__fav-btn.is-favorited {
+  color: var(--clr-heart-filled);
+  border-color: rgba(244,63,94,0.5);
+  background: rgba(244,63,94,0.12);
+  box-shadow: var(--shadow-fav-hover);
+  animation: heartPop 0.35s ease;
+}
+
+/* Tooltip shown on hover above the button */
+.tool-card__fav-btn::before {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  padding: 4px 10px;
+  background: rgba(13,17,23,0.95);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.7rem;
+  color: var(--clr-text-secondary);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity var(--trans-fast), transform var(--trans-fast);
+  z-index: 10;
+}
+/* The footer needs relative positioning for the tooltip */
+.tool-card__footer { position: relative; }
+.tool-card__fav-btn:hover::before {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* --------------------------------------------------
+   12. EMPTY STATE (enhanced)
+-------------------------------------------------- */
+.empty-state {
+  max-width: 420px;
+  margin: var(--space-2xl) auto;
+  text-align: center;
+  padding: 0 var(--space-xl);
+}
+
+/* Stacked rings visual */
+.empty-state__visual {
+  position: relative;
+  width: 90px; height: 90px;
+  margin: 0 auto var(--space-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.empty-state__icon {
+  font-size: 2.4rem;
+  color: var(--clr-text-muted);
+  z-index: 2;
+  position: relative;
+  animation: pulse 3s ease-in-out infinite;
+}
+.empty-state__rings {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.empty-state__rings span {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--clr-border);
+  animation: ringExpand 2.4s ease-out infinite;
+}
+.empty-state__rings span:nth-child(1) { width: 54px; height: 54px; animation-delay: 0s; }
+.empty-state__rings span:nth-child(2) { width: 72px; height: 72px; animation-delay: 0.6s; }
+.empty-state__rings span:nth-child(3) { width: 90px; height: 90px; animation-delay: 1.2s; }
+
+.empty-state__title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--clr-text-secondary);
+  margin-bottom: var(--space-sm);
+  letter-spacing: 0.02em;
+}
+.empty-state__subtitle {
+  font-size: 0.85rem;
+  color: var(--clr-text-muted);
+  line-height: 1.65;
+  margin-bottom: var(--space-lg);
+}
+.empty-state__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 22px;
+  border: 1px solid var(--clr-border-bright);
+  border-radius: 99px;
+  color: var(--clr-text-secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  background: transparent;
+  transition: all var(--trans-base);
+}
+.empty-state__reset:hover {
+  border-color: var(--clr-cyan);
+  color: var(--clr-cyan);
+  background: var(--clr-cyan-dim);
+  transform: translateY(-1px);
+}
+
+
+/* --------------------------------------------------
+   13. FOOTER
+-------------------------------------------------- */
+.site-footer {
+  border-top: 1px solid var(--clr-border);
+  background: rgba(6,8,16,0.85);
+}
+.site-footer__inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-xl);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+.site-footer__logo {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  color: var(--clr-text-muted);
+  letter-spacing: 0.1em;
+}
+.site-footer__note {
+  font-size: 0.72rem;
+  color: var(--clr-text-muted);
+  letter-spacing: 0.03em;
+}
+
+
+/* --------------------------------------------------
+   14. ANIMATIONS & KEYFRAMES
+-------------------------------------------------- */
+
+/* Card entry */
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(22px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Background orb float */
+@keyframes orbFloat {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(28px,-36px) scale(1.07); }
+}
+
+/* Navbar logo hex spin */
+@keyframes spinHex {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Empty state icon pulse */
+@keyframes pulse {
+  0%,100% { opacity:0.35; transform:scale(1); }
+  50%      { opacity:0.65; transform:scale(1.1); }
+}
+
+/* Empty state expanding rings */
+@keyframes ringExpand {
+  0%   { opacity: 0.5; transform: scale(0.7); }
+  100% { opacity: 0;   transform: scale(1.4); }
+}
+
+/*
+  HEART POP animation
+  Triggered when a tool is saved/unsaved.
+  Creates a satisfying scale-bounce effect.
+*/
+@keyframes heartPop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.45); }
+  70%  { transform: scale(0.88); }
+  100% { transform: scale(1); }
+}
+
+/* Pricing badge dot pulse */
+@keyframes pricingDotPulse {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+
+/*
+  DEBOUNCE BAR slide animation
+  The bar grows from left to right over exactly 300ms —
+  matching the debounce delay in script.js. When it
+  completes, the search fires and the bar disappears.
+*/
+@keyframes debounceSlide {
+  from { transform: scaleX(0); transform-origin: left; }
+  to   { transform: scaleX(1); transform-origin: left; }
+}
+
+/* Keyboard shortcut toast fade: appear → hold → disappear */
+@keyframes kbdToastFade {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  12%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  72%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(8px); }
+}
+
+
+/* --------------------------------------------------
+   15. RESPONSIVE BREAKPOINTS
+-------------------------------------------------- */
+@media (max-width: 900px) {
+  .tools-grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar__inner {
+    padding: var(--space-sm) var(--space-md);
+    flex-wrap: wrap;
+    height: auto;
+    gap: var(--space-sm);
+  }
+  .navbar__count { display: none; }
+  .search-wrapper { max-width: 100%; order: 3; flex-basis: 100%; }
+
+  .hero { padding: var(--space-xl) var(--space-md) var(--space-md); }
+  .hero__stats { gap: var(--space-md); padding: var(--space-sm) var(--space-md); }
+
+  .filter-bar { padding: 0 var(--space-md) var(--space-md); }
+  .tools-grid { padding: 0 var(--space-md) var(--space-xl); gap: var(--space-md); }
+}
+
+@media (max-width: 480px) {
+  .tools-grid { grid-template-columns: 1fr; }
+  .hero__title { font-size: 1.5rem; }
+  .hero__stat-divider { display: none; }
+  .site-footer__inner { flex-direction: column; text-align: center; gap: 4px; }
+}
